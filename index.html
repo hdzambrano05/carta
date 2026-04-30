@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Para Vanessa, mi amor 💗</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600&family=Lato:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ============================================
+     RESET Y BASE
+  ============================================ */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #0d0008;
+        min-height: 100vh;
+        overflow-x: hidden;
+        font-family: "Lato", sans-serif;
+      }
+
+      /* ============================================
+     CANVAS DE PARTÍCULAS (fondo animado)
+  ============================================ */
+      #bg-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ============================================
+     ESCENA PRINCIPAL
+  ============================================ */
+      .scene {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 52px 20px 100px;
+        min-height: 100vh;
+      }
+
+      /* ============================================
+     TÍTULO: VANESSA
+  ============================================ */
+      .vanessa-title {
+        font-family: "Dancing Script", cursive;
+        font-size: clamp(48px, 12vw, 86px);
+        color: #ff6b9d;
+        text-shadow:
+          0 0 20px rgba(255, 80, 130, 0.9),
+          0 0 60px rgba(255, 80, 130, 0.4);
+        margin-bottom: 6px;
+        animation: fadeSlideDown 1.2s ease both;
+        line-height: 1;
+      }
+
+      .vanessa-sub {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: rgba(255, 190, 210, 0.6);
+        margin-bottom: 44px;
+        animation: fadeSlideDown 1.5s ease both;
+      }
+
+      @keyframes fadeSlideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ============================================
+     SOBRE (ENVELOPE)
+  ============================================ */
+      .envelope-wrap {
+        perspective: 900px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        user-select: none;
+        animation: fadeSlideUp 1.4s ease both;
+      }
+
+      .envelope-wrap:hover .env-body {
+        box-shadow: 0 12px 60px rgba(180, 30, 80, 0.75);
+      }
+
+      .envelope {
+        width: 320px;
+        height: 220px;
+        position: relative;
+        transform-style: preserve-3d;
+      }
+
+      /* Cuerpo del sobre */
+      .env-body {
+        width: 320px;
+        height: 220px;
+        background: #6b1a3a;
+        border-radius: 4px;
+        position: absolute;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(180, 30, 80, 0.5);
+        transition: box-shadow 0.3s;
+      }
+
+      /* Triángulo inferior izquierdo */
+      .env-body::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 110px 160px 0 0;
+        border-color: #3d0b20 transparent transparent transparent;
+      }
+
+      /* Triángulo inferior derecho */
+      .env-body::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 0 160px 110px 0;
+        border-color: transparent #3d0b20 transparent transparent;
+      }
+
+      /* Corazón central del sobre */
+      .env-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -58%);
+        z-index: 2;
+        font-size: 44px;
+        filter: drop-shadow(0 0 14px rgba(255, 100, 140, 0.95));
+        animation: heartbeat 1.8s ease-in-out infinite;
+      }
+
+      @keyframes heartbeat {
+        0%,
+        100% {
+          transform: translate(-50%, -58%) scale(1);
+        }
+        50% {
+          transform: translate(-50%, -58%) scale(1.2);
+        }
+      }
+
+      /* Etiqueta "Para: Vanessa" */
+      .env-label {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Dancing Script", cursive;
+        font-size: 17px;
+        color: rgba(255, 200, 220, 0.88);
+        white-space: nowrap;
+        z-index: 3;
+      }
+
+      /* Solapa superior del sobre (flap) */
+      .env-flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 120px 160px 0 160px;
+        border-color: #8b2252 transparent transparent transparent;
+        transform-origin: top center;
+        transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 5;
+      }
+
+      /* Clase que rota la solapa al abrir */
+      .env-flap.open {
+        transform: rotateX(180deg);
+      }
+
+      /* Texto parpadeante debajo del sobre */
+      .tap-hint {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: rgba(255, 160, 190, 0.5);
+        margin-top: 14px;
+        margin-bottom: 44px;
+        animation: blink 2.2s ease-in-out infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* ============================================
+     CARTA (aparece al abrir el sobre)
+  ============================================ */
+      .letter-outer {
+        width: 100%;
+        max-width: 580px;
+        display: none;
+        animation: unfold 1s cubic-bezier(0.23, 1, 0.32, 1) both;
+        transform-origin: top center;
+      }
+
+      @keyframes unfold {
+        from {
+          opacity: 0;
+          transform: scaleY(0.08) translateY(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: scaleY(1) translateY(0);
+        }
+      }
+
+      /* Papel de la carta */
+      .letter-paper {
+        background: #fff9f5;
+        border-radius: 3px;
+        padding: 52px 44px 60px;
+        position: relative;
+        box-shadow:
+          0 24px 80px rgba(180, 30, 80, 0.4),
+          0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Banda decorativa superior */
+      .letter-paper::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 7px;
+        background: repeating-linear-gradient(
+          90deg,
+          #c0294e 0px,
+          #c0294e 20px,
+          #e8b4c8 20px,
+          #e8b4c8 40px
+        );
+        border-radius: 3px 3px 0 0;
+      }
+
+      /* Líneas de cuaderno */
+      .letter-lines {
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          transparent,
+          transparent 31px,
+          rgba(200, 150, 170, 0.22) 31px,
+          rgba(200, 150, 170, 0.22) 32px
+        );
+        border-radius: 0 0 3px 3px;
+        pointer-events: none;
+      }
+
+      /* Fecha */
+      .letter-date {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: #a05070;
+        text-align: right;
+        margin-bottom: 28px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Saludo inicial */
+      .letter-saludo {
+        font-family: "Dancing Script", cursive;
+        font-size: 34px;
+        color: #8b0040;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 1;
+        line-height: 1.2;
+      }
+
+      /* Cuerpo de la carta */
+      .letter-body {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 16px;
+        line-height: 2;
+        color: #3d1525;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 32px;
+      }
+
+      .letter-body p {
+        margin-bottom: 20px;
+      }
+
+      .letter-body p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Frase "Te amo Vanessa" destacada */
+      .letter-highlight {
+        font-family: "Dancing Script", cursive;
+        font-size: 30px;
+        color: #c0294e;
+        text-align: center;
+        display: block;
+        margin: 24px 0;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 0 20px rgba(192, 41, 78, 0.3);
+      }
+
+      /* Firma */
+      .letter-firma {
+        font-family: "Dancing Script", cursive;
+        font-size: 30px;
+        color: #c0294e;
+        text-align: right;
+        position: relative;
+        z-index: 1;
+        margin-top: 16px;
+      }
+
+      /* Corazones al final de la carta */
+      .letter-hearts {
+        text-align: center;
+        font-size: 26px;
+        margin-top: 24px;
+        position: relative;
+        z-index: 1;
+        letter-spacing: 12px;
+        animation: heartbeat2 2s ease-in-out infinite;
+      }
+
+      @keyframes heartbeat2 {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+      }
+
+      /* ============================================
+     BOTÓN "Ya te perdoné"
+  ============================================ */
+      .btn-final {
+        background: linear-gradient(135deg, #c0294e, #8b0040);
+        color: #fff9f5;
+        border: none;
+        border-radius: 50px;
+        padding: 16px 44px;
+        font-family: "Dancing Script", cursive;
+        font-size: 22px;
+        cursor: pointer;
+        margin-top: 40px;
+        box-shadow: 0 0 36px rgba(192, 41, 78, 0.55);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        display: none;
+        animation: fadeSlideUp 0.6s ease both;
+      }
+
+      .btn-final:hover {
+        transform: scale(1.07);
+        box-shadow: 0 0 65px rgba(255, 107, 157, 0.85);
+      }
+
+      .btn-final:active {
+        transform: scale(0.97);
+      }
+
+      .btn-final:disabled {
+        cursor: default;
+        opacity: 0.85;
+      }
+
+      /* ============================================
+     MENSAJE FINAL (tras presionar el botón)
+  ============================================ */
+      .final-msg {
+        display: none;
+        font-family: "Dancing Script", cursive;
+        font-size: 28px;
+        color: #ffb3cc;
+        text-align: center;
+        margin-top: 28px;
+        text-shadow: 0 0 24px rgba(255, 100, 150, 0.55);
+        animation: fadeSlideUp 0.7s ease both;
+        max-width: 520px;
+        line-height: 1.5;
+      }
+
+      @keyframes fadeSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <!-- ==================== HTML ==================== -->
+  <body>
+    <!-- Canvas de partículas animadas en el fondo -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="scene">
+      <!-- Título con el nombre de Vanessa -->
+      <h1 class="vanessa-title">Vanessa</h1>
+      <p class="vanessa-sub">Te escribo desde lo más profundo de mi corazón</p>
+
+      <!-- Sobre interactivo -->
+      <div class="envelope-wrap" onclick="abrirSobre()">
+        <div class="envelope">
+          <div class="env-body">
+            <div class="env-icon">💌</div>
+            <p class="env-label">Para: Vanessa, mi amor</p>
+          </div>
+          <div class="env-flap" id="flap"></div>
+        </div>
+      </div>
+      <p class="tap-hint" id="hint">toca el sobre para abrirlo</p>
+
+      <!-- Carta (oculta hasta abrir el sobre) -->
+      <div class="letter-outer" id="letter">
+        <div class="letter-paper">
+          <div class="letter-lines"></div>
+
+          <p class="letter-date">30 de abril, 2026 — para siempre</p>
+
+          <p class="letter-saludo">Mi querida Vanessa,</p>
+
+          <div class="letter-body">
+            <p>
+              Sé que las palabras a veces no alcanzan, pero hoy necesito
+              intentarlo con toda mi alma, porque callarlo sería traicionarme a
+              mí mismo y traicionarte a ti.
+            </p>
+            <p>
+              Me equivoqué. Y eso duele, no porque lo digas tú, sino porque me
+              duele a mí haberle fallado a la persona que más amo en esta vida.
+              No hay excusa que valga, solo la verdad de que estoy aquí,
+              dispuesto a hacer lo que sea necesario.
+            </p>
+
+            <span class="letter-highlight">Te amo, Vanessa. 💗</span>
+
+            <p>
+              Eres la primera persona en la que pienso cuando me despierto y la
+              última imagen que tengo antes de dormir. No existe un día en que
+              no me sienta el hombre más afortunado del mundo por tenerte en mi
+              vida.
+            </p>
+            <p>
+              Voy a luchar. Voy a demostrarte con cada acción, con cada pequeño
+              gesto, con cada amanecer que compartamos, que eres lo más
+              importante que tengo. No con palabras bonitas, sino con hechos que
+              hablen por mí.
+            </p>
+            <p>
+              Porque tú eres lo que más amo en esta vida, Vanessa, y no me voy a
+              rendir jamás.
+            </p>
+          </div>
+
+          <p class="letter-firma">Con todo mi amor, siempre tuyo 💗</p>
+          <div class="letter-hearts">💗 💗 💗</div>
+        </div>
+      </div>
+
+      <!-- Botón de respuesta -->
+      <button class="btn-final" id="btnFinal" onclick="mostrarFinal()">
+        💌 Ya te perdoné
+      </button>
+
+      <!-- Mensaje final explosivo -->
+      <p class="final-msg" id="finalMsg">
+        Gracias, mi amor. 🌹<br />
+        Juntos vamos a ser más fuertes que nunca. 💗
+      </p>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+      /* -----------------------------------------------
+     SISTEMA DE PARTÍCULAS ANIMADAS
+     Corazones, estrellas y círculos que flotan
+     hacia arriba por toda la pantalla.
+  ----------------------------------------------- */
+
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let W = (canvas.width = window.innerWidth);
+      let H = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      });
+
+      // Paleta de colores rosados/rojos
+      const COLORS = [
+        "#ff6b9d",
+        "#ff4477",
+        "#ff99bb",
+        "#c0294e",
+        "#ff88aa",
+        "#ffccdd",
+      ];
+
+      // Tipos de forma disponibles
+      const SHAPES = ["heart", "circle", "star"];
+
+      // Array de partículas activas
+      const particulas = [];
+
+      /**
+       * Crea una nueva partícula con propiedades aleatorias.
+       * @param {number} x - posición X inicial
+       * @param {number} y - posición Y inicial
+       * @param {number} size - tamaño base en px
+       */
+      function crearParticula(x, y, size) {
+        return {
+          x,
+          y,
+          size,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          vx: (Math.random() - 0.5) * 0.45, // deriva horizontal suave
+          vy: -(Math.random() * 0.6 + 0.2), // sube hacia arriba
+          opacity: Math.random() * 0.6 + 0.2,
+          shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+        };
+      }
+
+      // Poblar la pantalla con 70 partículas iniciales
+      for (let i = 0; i < 70; i++) {
+        particulas.push(
+          crearParticula(
+            Math.random() * W,
+            Math.random() * H,
+            Math.random() * 11 + 4,
+          ),
+        );
+      }
+
+      /* --- Funciones de dibujado para cada forma --- */
+
+      function dibujarCorazon(x, y, s, color, opacidad) {
+        ctx.save();
+        ctx.globalAlpha = opacidad;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y + s * 0.3);
+        ctx.bezierCurveTo(x, y, x - s, y, x - s, y + s * 0.5);
+        ctx.bezierCurveTo(x - s, y + s * 1.1, x, y + s * 1.4, x, y + s * 1.5);
+        ctx.bezierCurveTo(
+          x,
+          y + s * 1.4,
+          x + s,
+          y + s * 1.1,
+          x + s,
+          y + s * 0.5,
+        );
+        ctx.bezierCurveTo(x + s, y, x, y, x, y + s * 0.3);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function dibujarEstrella(x, y, s, color, opacidad) {
+        ctx.save();
+        ctx.globalAlpha = opacidad;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const angulo = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const px = x + s * Math.cos(angulo);
+          const py = y + s * Math.sin(angulo);
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function dibujarCirculo(x, y, s, color, opacidad) {
+        ctx.save();
+        ctx.globalAlpha = opacidad;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, s / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* --- Bucle principal de animación --- */
+      function animar() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (const p of particulas) {
+          // Actualizar posición
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Reciclar partículas que salen por arriba
+          if (p.y < -30) {
+            p.y = H + 20;
+            p.x = Math.random() * W;
+          }
+          // Rebote lateral: aparecen en el lado opuesto
+          if (p.x < -30) p.x = W + 20;
+          if (p.x > W + 30) p.x = -20;
+
+          // Dibujar según forma
+          if (p.shape === "heart")
+            dibujarCorazon(p.x, p.y, p.size, p.color, p.opacity);
+          else if (p.shape === "star")
+            dibujarEstrella(p.x, p.y, p.size, p.color, p.opacity);
+          else dibujarCirculo(p.x, p.y, p.size, p.color, p.opacity);
+        }
+
+        requestAnimationFrame(animar);
+      }
+
+      animar();
+
+      /* -----------------------------------------------
+     LÓGICA DEL SOBRE
+     Al hacer clic: la solapa se abre (rotación 3D)
+     y después aparece la carta desplegándose.
+  ----------------------------------------------- */
+
+      let sobreAbierto = false;
+
+      function abrirSobre() {
+        if (sobreAbierto) return;
+        sobreAbierto = true;
+
+        // 1. Rotar la solapa (efecto 3D)
+        document.getElementById("flap").classList.add("open");
+
+        // 2. Ocultar el hint de "toca el sobre"
+        document.getElementById("hint").style.display = "none";
+
+        // 3. Mostrar la carta con un retardo (espera a que la solapa termine)
+        setTimeout(() => {
+          const carta = document.getElementById("letter");
+          carta.style.display = "block";
+
+          // 4. Lanzar explosión de corazones al abrir
+          lanzarCorazones(30, 2.0);
+
+          // 5. Mostrar botón de respuesta tras leer la carta
+          setTimeout(() => {
+            document.getElementById("btnFinal").style.display = "inline-block";
+          }, 1400);
+        }, 950);
+      }
+
+      /* -----------------------------------------------
+     BOTÓN "YA TE PERDONÉ"
+     Cambia el texto del botón, muestra el mensaje
+     final y lanza una explosión extra de corazones.
+  ----------------------------------------------- */
+
+      function mostrarFinal() {
+        const btn = document.getElementById("btnFinal");
+        const msg = document.getElementById("finalMsg");
+
+        btn.textContent = "💗 Para siempre, mi amor";
+        btn.disabled = true;
+
+        msg.style.display = "block";
+
+        // Explosión masiva de corazones
+        lanzarCorazones(55, 2.8);
+      }
+
+      /* -----------------------------------------------
+     HELPER: lanza N corazones desde la parte
+     inferior con velocidad dada.
+  ----------------------------------------------- */
+
+      function lanzarCorazones(cantidad, velocidad) {
+        for (let i = 0; i < cantidad; i++) {
+          particulas.push({
+            x: Math.random() * W,
+            y: H + 10,
+            size: Math.random() * 16 + 7,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -(Math.random() * velocidad + 1.2),
+            opacity: Math.random() * 0.85 + 0.4,
+            shape: "heart",
+          });
+        }
+      }
+    </script>
+  </body>
+</html>
